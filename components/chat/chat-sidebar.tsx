@@ -28,11 +28,7 @@ export function ChatSidebar({
 
   const fetchConversations = async () => {
     try {
-      const response = await fetch(`https://api.dify.ai/v1/conversations?user=${user.id}`, {
-        headers: {
-          Authorization: `Bearer ${process.env.NEXT_PUBLIC_DIFY_API_KEY}`,
-        },
-      });
+      const response = await fetch(`/api/conversations?user=${user.id}`);
       
       if (!response.ok) throw new Error("会話の取得に失敗しました");
       

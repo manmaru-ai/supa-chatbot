@@ -8,7 +8,6 @@ import { Send, FileText, MessageSquare } from "lucide-react";
 import { ChatMessage } from "@/components/chat/chat-message";
 import { ChatSidebar } from "@/components/chat/chat-sidebar";
 import { FileUpload } from "@/components/chat/file-upload";
-import { sendDifyRequest } from "@/utils/dify-client";
 import { Message, ChatSession, UploadedFile } from "@/types/chat";
 
 export function ChatInterface({ user }: { user: User }) {
@@ -47,7 +46,25 @@ export function ChatInterface({ user }: { user: User }) {
         upload_file_id: file.id
       }));
 
-      const result = await sendDifyRequest(userMessage, currentChat.id, files, user.id);
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          query: userMessage,
+          conversationId: currentChat.id || "",
+          userId: user.id,
+          files: files || [],
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error("エラーが起きました。少し時間をおいてお願いします。");
+      }
+
+      const result = await response.json();
       const answer = result.answer as string;
       const newConversationId = result.conversation_id as string;
       
@@ -83,11 +100,7 @@ export function ChatInterface({ user }: { user: User }) {
 
   const handleSelectChat = async (chatId: string) => {
     try {
-      const response = await fetch(`https://api.dify.ai/v1/messages?conversation_id=${chatId}&user=${user.id}`, {
-        headers: {
-          Authorization: `Bearer ${process.env.NEXT_PUBLIC_DIFY_API_KEY}`,
-        },
-      });
+      const response = await fetch(`/api/messages?conversation_id=${chatId}&user=${user.id}`);
       
       if (!response.ok) throw new Error("メッセージの取得に失敗しました");
       

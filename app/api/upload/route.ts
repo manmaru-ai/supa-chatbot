@@ -1,8 +1,23 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@/utils/supabase/server";
 
 export async function POST(request: Request) {
   try {
+    // 認証チェック
+    const supabase = await createClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    
+    if (authError || !user) {
+      return NextResponse.json(
+        { error: "認証が必要です" },
+        { status: 401 }
+      );
+    }
+
     const formData = await request.formData();
+    
+    // フォームデータにユーザーIDを追加
+    formData.append("user", user.id);
     
     const response = await fetch("https://api.dify.ai/v1/files/upload", {
       method: "POST",

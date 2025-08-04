@@ -31,13 +31,9 @@ export function FileUpload({
         const file = files[i];
         const formData = new FormData();
         formData.append("file", file);
-        formData.append("user", userId);
 
-        const response = await fetch("https://api.dify.ai/v1/files/upload", {
+        const response = await fetch("/api/upload", {
           method: "POST",
-          headers: {
-            Authorization: `Bearer ${process.env.NEXT_PUBLIC_DIFY_API_KEY}`,
-          },
           body: formData,
         });
 

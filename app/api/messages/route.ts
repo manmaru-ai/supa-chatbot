@@ -1,10 +1,30 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@/utils/supabase/server";
 
 export async function GET(request: Request) {
   try {
+    // 認証チェック
+    const supabase = await createClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    
+    if (authError || !user) {
+      return NextResponse.json(
+        { error: "認証が必要です" },
+        { status: 401 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const conversationId = searchParams.get("conversation_id");
     const userId = searchParams.get("user");
+    
+    // リクエストのuserIdと認証されたユーザーのIDが一致することを確認
+    if (userId !== user.id) {
+      return NextResponse.json(
+        { error: "無効なユーザーIDです" },
+        { status: 403 }
+      );
+    }
 
     if (!conversationId || !userId) {
       return NextResponse.json(
